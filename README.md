@@ -145,9 +145,6 @@ It also demonstrates practical implementation of ASP.NET Core MVC, database conn
 **B.Tech Computer Science and Engineering**
 
 - Uday Raj
-- Suraj Kumar Chaudhary
-- Varsha Gangwar
-- Upsana Raj
 
 ## 🎓 Academic Project
 
