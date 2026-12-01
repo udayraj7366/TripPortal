@@ -1,0 +1,131 @@
+@model TripPortal.ViewModels.DestinationFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Destination" : "Add Destination";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">@ViewData["Title"]</h2>
+            <a asp-action="Destinations" class="btn btn-outline-secondary btn-sm rounded-pill">Back to List</a>
+        </div>
+
+        <form asp-action="@(isEdit ? "EditDestination" : "CreateDestination")" method="post" enctype="multipart/form-data" class="tp-surface-box p-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label small fw-semibold"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Slug" class="form-label small fw-semibold"></label>
+                    <input asp-for="Slug" class="form-control" placeholder="e.g., bodh-gaya-temple" />
+                    <span asp-validation-for="Slug" class="text-danger small"></span>
+                </div>
+                <div class="col-md-12">
+                    <label asp-for="Tagline" class="form-label small fw-semibold"></label>
+                    <input asp-for="Tagline" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="CountryId" class="form-label small fw-semibold">Country</label>
+                    <select asp-for="CountryId" class="form-select">
+                        <option value="">-- Select Country --</option>
+                        @foreach (var c in Model.Countries) { <option value="@c.Id">@c.Name</option> }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="StateId" class="form-label small fw-semibold">State / Region</label>
+                    <select asp-for="StateId" class="form-select">
+                        <option value="">-- Optional --</option>
+                        @foreach (var s in Model.States) { <option value="@s.Id">@s.Name (@s.Country?.IsoCode)</option> }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="CityId" class="form-label small fw-semibold">City / District</label>
+                    <select asp-for="CityId" class="form-select">
+                        <option value="">-- Optional --</option>
+                        @foreach (var ct in Model.Cities) { <option value="@ct.Id">@ct.Name (@ct.State?.Name)</option> }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="CategoryId" class="form-label small fw-semibold">Category</label>
+                    <select asp-for="CategoryId" class="form-select">
+                        <option value="">-- Select Category --</option>
+                        @foreach (var cat in Model.Categories) { <option value="@cat.Id">@cat.Name</option> }
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="ShortDescription" class="form-label small fw-semibold"></label>
+                    <textarea asp-for="ShortDescription" rows="2" class="form-control"></textarea>
+                    <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="FullDescription" class="form-label small fw-semibold"></label>
+                    <textarea asp-for="FullDescription" rows="4" class="form-control"></textarea>
+                    <span asp-validation-for="FullDescription" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="HistoryAndCulture" class="form-label small fw-semibold"></label>
+                    <textarea asp-for="HistoryAndCulture" rows="3" class="form-control"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="FamousAttractions" class="form-label small fw-semibold"></label>
+                    <textarea asp-for="FamousAttractions" rows="3" class="form-control"></textarea>
+                </div>
+
+                <div class="col-md-4"><label asp-for="BestTimeToVisit" class="form-label small fw-semibold"></label><input asp-for="BestTimeToVisit" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="OpeningHours" class="form-label small fw-semibold">Opening Hours (if verified)</label><input asp-for="OpeningHours" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="EntryFee" class="form-label small fw-semibold">Entry Fee (if verified)</label><input asp-for="EntryFee" class="form-control" /></div>
+
+                <div class="col-md-4"><label asp-for="AverageWeather" class="form-label small fw-semibold"></label><input asp-for="AverageWeather" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="CurrencyInfo" class="form-label small fw-semibold"></label><input asp-for="CurrencyInfo" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="BudgetTier" class="form-label small fw-semibold"></label>
+                    <select asp-for="BudgetTier" class="form-select"><option>Budget</option><option>Moderate</option><option>Luxury</option></select>
+                </div>
+
+                <div class="col-md-3"><label asp-for="EstimatedBudgetMin" class="form-label small fw-semibold"></label><input asp-for="EstimatedBudgetMin" class="form-control" /></div>
+                <div class="col-md-3"><label asp-for="EstimatedBudgetMax" class="form-label small fw-semibold"></label><input asp-for="EstimatedBudgetMax" class="form-control" /></div>
+                <div class="col-md-3"><label asp-for="CurrencyCode" class="form-label small fw-semibold"></label><input asp-for="CurrencyCode" class="form-control" /></div>
+                <div class="col-md-3"><label asp-for="PopularityScore" class="form-label small fw-semibold"></label><input asp-for="PopularityScore" class="form-control" /></div>
+
+                <div class="col-md-3"><label asp-for="Latitude" class="form-label small fw-semibold"></label><input asp-for="Latitude" class="form-control" /></div>
+                <div class="col-md-3"><label asp-for="Longitude" class="form-label small fw-semibold"></label><input asp-for="Longitude" class="form-control" /></div>
+                <div class="col-md-3"><label asp-for="MainImageUrl" class="form-label small fw-semibold">Image URL</label><input asp-for="MainImageUrl" class="form-control" placeholder="/images/destinations/world-city.svg" /></div>
+                <div class="col-md-3"><label asp-for="ImageUpload" class="form-label small fw-semibold">Upload Photo (.jpg/.png/.webp)</label><input asp-for="ImageUpload" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" /></div>
+
+                <div class="col-md-6"><label asp-for="LocalFood" class="form-label small fw-semibold"></label><input asp-for="LocalFood" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="LocalTransportation" class="form-label small fw-semibold"></label><input asp-for="LocalTransportation" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="TravelTips" class="form-label small fw-semibold"></label><input asp-for="TravelTips" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="SafetyInformation" class="form-label small fw-semibold"></label><input asp-for="SafetyInformation" class="form-control" /></div>
+
+                <div class="col-md-3"><div class="form-check mt-2"><input asp-for="IsFeatured" class="form-check-input" /><label asp-for="IsFeatured" class="form-check-label small"></label></div></div>
+                <div class="col-md-3"><div class="form-check mt-2"><input asp-for="IsTrending" class="form-check-input" /><label asp-for="IsTrending" class="form-check-label small"></label></div></div>
+                <div class="col-md-3"><div class="form-check mt-2"><input asp-for="IsPopular" class="form-check-input" /><label asp-for="IsPopular" class="form-check-label small"></label></div></div>
+                <div class="col-md-3"><div class="form-check mt-2"><input asp-for="IsBiharSpecial" class="form-check-input" /><label asp-for="IsBiharSpecial" class="form-check-label small"></label></div></div>
+
+                <div class="col-md-4">
+                    <label asp-for="BiharSection" class="form-label small fw-semibold">Bihar Section (if Bihar Special)</label>
+                    <select asp-for="BiharSection" class="form-select">
+                        <option value="">-- None --</option>
+                        <option>Historical</option><option>Religious</option><option>Nature</option><option>Popular</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn tp-btn-accent rounded-pill px-5">Save Destination</button>
+                <a asp-action="Destinations" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

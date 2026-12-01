@@ -1,0 +1,45 @@
+@model List<TripPortal.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Manage Users";
+    var rolesMap = ViewBag.RolesMap as Dictionary<string, IList<string>> ?? new();
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="mb-4">
+            <h2 class="fw-bold mb-0">Registered Users (@Model.Count)</h2>
+            <a asp-action="Dashboard" class="small">&larr; Back to Dashboard</a>
+        </div>
+
+        <div class="table-responsive tp-surface-box p-3">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Full Name</th><th>Email</th><th>Location</th><th>Roles</th><th class="text-end">Role Control</th></tr></thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        var roles = rolesMap.ContainsKey(u.Id) ? rolesMap[u.Id] : new List<string>();
+                        var isAdmin = roles.Contains(TripPortal.Data.DbSeeder.AdminRole);
+                        <tr>
+                            <td class="fw-semibold">@u.FullName</td>
+                            <td class="small">@u.Email</td>
+                            <td class="small">@u.City @u.Country</td>
+                            <td>
+                                @foreach (var role in roles)
+                                {
+                                    <span class="badge @(role == "Admin" ? "bg-warning text-dark" : "bg-info-subtle text-info-emphasis")">@role</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="ToggleAdminRole" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    <button class="btn btn-sm btn-outline-primary">@(isAdmin ? "Revoke Admin" : "Grant Admin")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

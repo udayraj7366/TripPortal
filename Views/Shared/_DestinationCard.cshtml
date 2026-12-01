@@ -1,0 +1,61 @@
+@model TripPortal.Models.TouristPlace
+
+<div class="tp-card h-100 d-flex flex-column">
+    <div class="tp-card-img-wrap">
+        <a asp-controller="Tourist" asp-action="Details" asp-route-slug="@Model.Slug">
+            <img src="@(string.IsNullOrWhiteSpace(Model.MainImageUrl) ? "/images/destinations/world-city.svg" : Model.MainImageUrl)"
+                 alt="@Model.Name" loading="lazy"
+                 onerror="this.src='/images/destinations/world-city.svg'" />
+        </a>
+        <div class="tp-badge-overlay d-flex gap-1 flex-wrap">
+            @if (Model.IsBiharSpecial)
+            {
+                <span class="badge bg-warning text-dark rounded-pill shadow-sm">
+                    <i class="bi bi-stars me-1"></i>Bihar Special
+                </span>
+            }
+            @if (Model.Category != null)
+            {
+                <span class="badge bg-dark bg-opacity-75 text-white rounded-pill">@Model.Category.Name</span>
+            }
+        </div>
+        <div class="tp-rating-pill">
+            <i class="bi bi-star-fill me-1"></i>@(Model.AverageRating > 0 ? Model.AverageRating.ToString("0.0") : "New")
+        </div>
+    </div>
+
+    <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+        <div class="small text-info fw-semibold mb-1">
+            <i class="bi bi-geo-alt-fill me-1"></i>
+            @(Model.City != null ? Model.City.Name + ", " : "")@(Model.State != null ? Model.State.Name + ", " : "")@Model.Country?.Name
+        </div>
+        <h5 class="fw-bold mb-2">
+            <a asp-controller="Tourist" asp-action="Details" asp-route-slug="@Model.Slug" class="text-decoration-none text-reset">
+                @Model.Name
+            </a>
+        </h5>
+        <p class="small text-muted flex-grow-1 mb-3">@Model.ShortDescription</p>
+
+        <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color:var(--tp-border)!important;">
+            <div class="small">
+                @if (Model.EstimatedBudgetMin.HasValue)
+                {
+                    <span class="fw-semibold">@Model.CurrencyCode @Model.EstimatedBudgetMin.Value.ToString("N0")+</span>
+                    <span class="text-muted">/ @Model.BudgetTier</span>
+                }
+                else
+                {
+                    <span class="text-muted">@Model.BudgetTier</span>
+                }
+            </div>
+            <div class="d-flex gap-1">
+                <a asp-controller="Tourist" asp-action="Compare" asp-route-id1="@Model.Id" class="btn btn-sm btn-outline-secondary rounded-pill" title="Compare">
+                    <i class="bi bi-columns-gap"></i>
+                </a>
+                <a asp-controller="Tourist" asp-action="Details" asp-route-slug="@Model.Slug" class="btn btn-sm tp-btn-accent rounded-pill px-3">
+                    Explore
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

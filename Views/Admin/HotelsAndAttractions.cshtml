@@ -1,0 +1,83 @@
+@{
+    ViewData["Title"] = "Manage Hotels & Attractions";
+    var places = ViewBag.Places as List<TripPortal.Models.TouristPlace> ?? new();
+    var attractions = ViewBag.Attractions as List<TripPortal.Models.Attraction> ?? new();
+    var hotels = ViewBag.Hotels as List<TripPortal.Models.Hotel> ?? new();
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="mb-4">
+            <h2 class="fw-bold mb-0">Hotels &amp; Attractions Management</h2>
+            <a asp-action="Dashboard" class="small">&larr; Back to Dashboard</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="tp-surface-box p-4">
+                    <h5 class="fw-bold mb-3">Add Attraction</h5>
+                    <form asp-action="AddAttraction" method="post" class="row g-2 mb-4">
+                        @Html.AntiForgeryToken()
+                        <div class="col-12">
+                            <select name="TouristPlaceId" class="form-select form-select-sm" required>
+                                @foreach (var p in places) { <option value="@p.Id">@p.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-6"><input name="Name" class="form-control form-control-sm" placeholder="Attraction Name" required /></div>
+                        <div class="col-6"><input name="Type" class="form-control form-control-sm" placeholder="Type (Temple, Museum...)" /></div>
+                        <div class="col-12"><textarea name="Description" rows="2" class="form-control form-control-sm" placeholder="Description"></textarea></div>
+                        <div class="col-12"><button class="btn btn-sm tp-btn-accent rounded-pill px-4">Add Attraction</button></div>
+                    </form>
+
+                    <h6>Existing Attractions (@attractions.Count)</h6>
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var a in attractions)
+                        {
+                            <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center">
+                                <span><strong>@a.Name</strong> <small class="text-muted">(@a.TouristPlace?.Name)</small></span>
+                                <form asp-action="DeleteAttraction" asp-route-id="@a.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm btn-outline-danger py-0">Delete</button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="tp-surface-box p-4">
+                    <h5 class="fw-bold mb-3">Add Hotel</h5>
+                    <form asp-action="AddHotel" method="post" class="row g-2 mb-4">
+                        @Html.AntiForgeryToken()
+                        <div class="col-12">
+                            <select name="TouristPlaceId" class="form-select form-select-sm" required>
+                                @foreach (var p in places) { <option value="@p.Id">@p.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-8"><input name="Name" class="form-control form-control-sm" placeholder="Hotel Name" required /></div>
+                        <div class="col-4"><input name="StarRating" type="number" min="1" max="5" value="4" class="form-control form-control-sm" /></div>
+                        <div class="col-6"><input name="Address" class="form-control form-control-sm" placeholder="Address" /></div>
+                        <div class="col-6"><input name="PriceRange" class="form-control form-control-sm" placeholder="Price Range" /></div>
+                        <div class="col-12"><input name="Amenities" class="form-control form-control-sm" placeholder="Amenities (Wi-Fi, Dining...)" /></div>
+                        <div class="col-12"><button class="btn btn-sm tp-btn-accent rounded-pill px-4">Add Hotel</button></div>
+                    </form>
+
+                    <h6>Existing Hotels (@hotels.Count)</h6>
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var h in hotels)
+                        {
+                            <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center">
+                                <span><strong>@h.Name</strong> (@h.StarRating&#9733;) <small class="text-muted">- @h.TouristPlace?.Name</small></span>
+                                <form asp-action="DeleteHotel" asp-route-id="@h.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm btn-outline-danger py-0">Delete</button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

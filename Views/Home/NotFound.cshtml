@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "404 - Page Not Found";
+}
+
+<section class="py-5 text-center">
+    <div class="container py-5">
+        <div class="display-1 fw-bold tp-text-gradient">404</div>
+        <h2 class="fw-bold mt-2">Destination Not Found on This Route</h2>
+        <p class="text-muted mx-auto mb-4" style="max-width:520px;">
+            The page or tourist place you searched for could not be located. Explore our curated destinations across India, Bihar, and the world.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn tp-btn-accent rounded-pill px-4">Return Home</a>
+            <a asp-controller="Tourist" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">Explore Destinations</a>
+        </div>
+    </div>
+</section>

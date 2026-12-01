@@ -1,0 +1,97 @@
+@model TripPortal.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="tp-surface-box p-4">
+                    <h4 class="fw-bold mb-3">Profile Settings</h4>
+                    <form asp-action="Profile" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label small fw-semibold"></label>
+                            <input asp-for="FullName" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Email</label>
+                            <input value="@Model.Email" class="form-control" disabled />
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label asp-for="Country" class="form-label small fw-semibold"></label>
+                                <input asp-for="Country" class="form-control" />
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="City" class="form-label small fw-semibold"></label>
+                                <input asp-for="City" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Bio" class="form-label small fw-semibold"></label>
+                            <textarea asp-for="Bio" rows="3" class="form-control"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="PreferredTheme" class="form-label small fw-semibold">Theme Preference</label>
+                            <select asp-for="PreferredTheme" class="form-select">
+                                <option value="light">Light Theme</option>
+                                <option value="dark">Dark Navy Theme</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn tp-btn-accent w-100 rounded-pill">Save Profile</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8 d-grid gap-4">
+                <div class="tp-surface-box p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-heart-fill text-danger me-2"></i>Saved Favorite Destinations (@Model.Favorites.Count)</h4>
+                    @if (!Model.Favorites.Any())
+                    {
+                        <p class="text-muted small mb-0">You have not bookmarked any destinations yet.</p>
+                    }
+                    else
+                    {
+                        <div class="row g-3">
+                            @foreach (var fav in Model.Favorites)
+                            {
+                                if (fav.TouristPlace != null)
+                                {
+                                    <div class="col-md-6">
+                                        <partial name="_DestinationCard" model="fav.TouristPlace" />
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="tp-surface-box p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-chat-left-text text-primary me-2"></i>My Review History (@Model.Reviews.Count)</h4>
+                    @if (!Model.Reviews.Any())
+                    {
+                        <p class="text-muted small mb-0">You haven't written any reviews yet.</p>
+                    }
+                    else
+                    {
+                        <div class="d-grid gap-3">
+                            @foreach (var r in Model.Reviews)
+                            {
+                                <div class="border-bottom pb-2" style="border-color:var(--tp-border)!important;">
+                                    <div class="d-flex justify-content-between">
+                                        <a asp-controller="Tourist" asp-action="Details" asp-route-slug="@r.TouristPlace?.Slug" class="fw-bold text-decoration-none">@r.TouristPlace?.Name</a>
+                                        <span class="text-warning small">@r.Rating &#9733;</span>
+                                    </div>
+                                    <div class="small fw-semibold">@r.Title</div>
+                                    <p class="small text-muted mb-0">@r.Comment</p>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

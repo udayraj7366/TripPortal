@@ -1,0 +1,75 @@
+@model TripPortal.ViewModels.CompareViewModel
+@{
+    ViewData["Title"] = "Compare Destinations";
+}
+
+<section class="py-5">
+    <div class="container">
+        <h1 class="fw-bold mb-2">Destination Comparison</h1>
+        <p class="text-muted mb-4">Compare up to three Indian, Bihar, or international tourist places side-by-side.</p>
+
+        <form method="get" asp-action="Compare" class="tp-surface-box p-4 mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Destination 1</label>
+                    <select name="id1" class="form-select">
+                        <option value="">-- Select --</option>
+                        @foreach (var item in Model.AvailablePlaces)
+                        {
+                            <option value="@item.Id" selected="@(Model.Id1 == item.Id)">@item.Name (@item.Country?.Name)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Destination 2</label>
+                    <select name="id2" class="form-select">
+                        <option value="">-- Select --</option>
+                        @foreach (var item in Model.AvailablePlaces)
+                        {
+                            <option value="@item.Id" selected="@(Model.Id2 == item.Id)">@item.Name (@item.Country?.Name)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Destination 3 (optional)</label>
+                    <select name="id3" class="form-select">
+                        <option value="">-- Select --</option>
+                        @foreach (var item in Model.AvailablePlaces)
+                        {
+                            <option value="@item.Id" selected="@(Model.Id3 == item.Id)">@item.Name (@item.Country?.Name)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 d-grid">
+                    <button type="submit" class="btn tp-btn-accent rounded-3">Compare Now</button>
+                </div>
+            </div>
+        </form>
+
+        @if (Model.SelectedPlaces.Any())
+        {
+            <div class="table-responsive tp-surface-box p-3">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Attribute</th>
+                            @foreach (var p in Model.SelectedPlaces)
+                            {
+                                <th><a asp-action="Details" asp-route-slug="@p.Slug" class="text-decoration-none">@p.Name</a></th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><th>Country / State</th>@foreach (var p in Model.SelectedPlaces){<td>@(p.State != null ? p.State.Name + ", " : "")@p.Country?.Name</td>}</tr>
+                        <tr><th>Category</th>@foreach (var p in Model.SelectedPlaces){<td>@p.Category?.Name</td>}</tr>
+                        <tr><th>Best Season</th>@foreach (var p in Model.SelectedPlaces){<td>@(p.BestTimeToVisit ?? "N/A")</td>}</tr>
+                        <tr><th>Budget Tier</th>@foreach (var p in Model.SelectedPlaces){<td>@p.BudgetTier (@p.CurrencyCode @(p.EstimatedBudgetMin?.ToString("N0") ?? "Varies"))</td>}</tr>
+                        <tr><th>Rating</th>@foreach (var p in Model.SelectedPlaces){<td>@(p.AverageRating > 0 ? p.AverageRating.ToString("0.0") + " ★" : "New")</td>}</tr>
+                        <tr><th>Local Food</th>@foreach (var p in Model.SelectedPlaces){<td class="small">@p.LocalFood</td>}</tr>
+                        <tr><th>Transport</th>@foreach (var p in Model.SelectedPlaces){<td class="small">@p.LocalTransportation</td>}</tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

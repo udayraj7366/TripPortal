@@ -1,0 +1,101 @@
+@model TripPortal.ViewModels.InternationalTourismViewModel
+@{
+    ViewData["Title"] = "International Tourism";
+    var allContinents = ViewBag.AllContinents as List<TripPortal.Models.Continent> ?? new();
+    var allCountries = ViewBag.AllCountries as List<TripPortal.Models.Country> ?? new();
+}
+
+<section class="tp-hero py-5" style="min-height:310px;">
+    <div class="tp-hero-overlay"></div>
+    <div class="container position-relative py-3">
+        <span class="tp-glass-pill mb-2"><i class="bi bi-airplane-engines"></i> 6 Continents &bull; Global Travel Directory</span>
+        <h1 class="display-5 fw-bold mb-2">International Tourism</h1>
+        <p class="lead opacity-75 mb-0" style="max-width:720px;">
+            Explore countries organized by continent with capitals, currencies, famous attractions, best travel seasons, and destination guides.
+        </p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <form method="get" asp-action="Index" class="tp-surface-box p-4 mb-5">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Continent</label>
+                    <select name="continentId" class="form-select">
+                        <option value="">All Continents</option>
+                        @foreach (var cont in allContinents)
+                        {
+                            <option value="@cont.Id" selected="@(Model.SelectedContinentId == cont.Id)">@cont.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Country</label>
+                    <select name="countryId" class="form-select">
+                        <option value="">All Countries</option>
+                        @foreach (var c in allCountries)
+                        {
+                            <option value="@c.Id" selected="@(Model.SelectedCountryId == c.Id)">@c.FlagEmoji @c.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn tp-btn-accent flex-grow-1">Filter Countries</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        @foreach (var group in Model.Continents)
+        {
+            <div class="mb-5">
+                <div class="mb-3 border-bottom pb-2" style="border-color:var(--tp-border)!important;">
+                    <span class="text-info fw-bold small text-uppercase">Continent</span>
+                    <h2 class="fw-bold mb-1">@group.Continent.Name</h2>
+                    <p class="text-muted small mb-0">@group.Continent.Description</p>
+                </div>
+
+                <div class="row g-4">
+                    @foreach (var item in group.Countries)
+                    {
+                        var c = item.Country;
+                        <div class="col-lg-6">
+                            <div class="tp-surface-box p-4 h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fs-1">@c.FlagEmoji</span>
+                                            <div>
+                                                <h4 class="fw-bold mb-0">@c.Name</h4>
+                                                <small class="text-muted">Capital: @c.Capital &bull; @group.Continent.Name</small>
+                                            </div>
+                                        </div>
+                                        <span class="badge bg-info-subtle text-info-emphasis rounded-pill">@c.CurrencyCode (@c.CurrencyName)</span>
+                                    </div>
+
+                                    <p class="small text-muted mb-2">@c.TouristInfo</p>
+                                    <div class="small mb-2"><strong>Famous Attractions:</strong> @c.FamousAttractionsSummary</div>
+                                    <div class="small mb-3"><strong>Best Travel Season:</strong> <span class="text-primary fw-semibold">@c.BestTravelSeason</span></div>
+                                </div>
+
+                                <div>
+                                    <div class="small fw-bold mb-2">Popular Destinations in @c.Name:</div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var p in item.Places)
+                                        {
+                                            <a asp-controller="Tourist" asp-action="Details" asp-route-slug="@p.Slug"
+                                               class="btn btn-sm btn-outline-primary rounded-pill">
+                                                @p.Name &rarr;
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

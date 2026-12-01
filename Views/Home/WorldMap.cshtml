@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Interactive World Map";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h1 class="fw-bold mb-1">Interactive Global Destination Map</h1>
+                <p class="text-muted mb-0">Click any OpenStreetMap marker loaded from SQL Server to inspect destination details.</p>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-outline-primary btn-sm" onclick="loadScope(null, [20, 15], 2)">World</button>
+                <button class="btn btn-outline-primary btn-sm" onclick="loadScope('india', [22.5, 79.0], 5)">India</button>
+                <button class="btn btn-outline-warning btn-sm" onclick="loadScope('bihar', [25.6, 85.4], 7)">Bihar</button>
+            </div>
+        </div>
+        <div id="globalMap" class="tp-map" style="height:560px;"></div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        let mapInstance = null;
+        async function loadScope(scope, center, zoom) {
+            if (mapInstance) { mapInstance.remove(); }
+            const url = scope ? `/Tourist/MapData?scope=${scope}` : '/Tourist/MapData';
+            mapInstance = await tpInitMap('globalMap', { center, zoom, apiUrl: url });
+        }
+        document.addEventListener('DOMContentLoaded', () => loadScope(null, [22.0, 20.0], 2));
+    </script>
+}

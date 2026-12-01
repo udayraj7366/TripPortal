@@ -1,0 +1,62 @@
+@model TripPortal.Models.ContactMessage
+@{
+    ViewData["Title"] = "Contact Us";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-5">
+                <div class="tp-bihar-banner p-4 h-100">
+                    <h2 class="fw-bold mb-3">Get in Touch</h2>
+                    <p class="opacity-75 mb-4">Have a destination suggestion, heritage correction, or academic query about TripPortal? Send us a message directly into our SQL Server inbox.</p>
+                    <div class="d-grid gap-3 small">
+                        <div><i class="bi bi-envelope-fill text-info me-2"></i>support@tripportal.local</div>
+                        <div><i class="bi bi-geo-alt-fill text-info me-2"></i>Patna, Bihar &amp; New Delhi, India</div>
+                        <div><i class="bi bi-clock-fill text-info me-2"></i>Academic &amp; Developer Support Portal</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="tp-surface-box p-4 p-md-5">
+                    <h4 class="fw-bold mb-3">Send a Message</h4>
+                    <form asp-action="Contact" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label fw-semibold">Full Name</label>
+                                <input asp-for="FullName" class="form-control rounded-3" placeholder="Enter your name" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-semibold">Email Address</label>
+                                <input asp-for="Email" class="form-control rounded-3" placeholder="you@example.com" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Subject" class="form-label fw-semibold">Subject</label>
+                                <input asp-for="Subject" class="form-control rounded-3" placeholder="Destination inquiry or feedback" />
+                                <span asp-validation-for="Subject" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Message" class="form-label fw-semibold">Message</label>
+                                <textarea asp-for="Message" rows="5" class="form-control rounded-3" placeholder="Write your message here..."></textarea>
+                                <span asp-validation-for="Message" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn tp-btn-accent rounded-pill px-4 py-2">
+                                    <i class="bi bi-send-fill me-2"></i>Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

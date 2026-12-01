@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "About Us";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-2 mb-3">B.Tech CSE Major Project</span>
+                <h1 class="fw-bold mb-3">About TripPortal</h1>
+                <p class="lead text-muted">
+                    <strong>TripPortal &ndash; Explore India &amp; The World</strong> is a full-stack, database-driven tourism information portal crafted to showcase India's state-wise wonders, highlight the extraordinary heritage of Bihar, and guide travelers across six continents.
+                </p>
+                <p class="text-muted">
+                    Designed with an engineering focus on normalized Microsoft SQL Server modeling, Entity Framework Core, ASP.NET Core Identity security, and interactive Leaflet OpenStreetMap visualization, TripPortal ensures accurate, transparent, and well-structured destination intelligence.
+                </p>
+                <div class="d-flex gap-2 mt-4">
+                    <a asp-controller="Bihar" asp-action="Index" class="btn btn-warning fw-bold rounded-pill px-4">Explore Bihar</a>
+                    <a asp-controller="Home" asp-action="WorldMap" class="btn tp-btn-accent rounded-pill px-4">Open World Map</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="tp-surface-box p-4">
+                    <h5 class="fw-bold mb-3">Core Technology Stack</h5>
+                    <ul class="list-group list-group-flush small">
+                        <li class="list-group-item bg-transparent d-flex justify-content-between"><span>Backend Framework</span><strong>ASP.NET Core 8 MVC (C#)</strong></li>
+                        <li class="list-group-item bg-transparent d-flex justify-content-between"><span>Primary Database</span><strong>Microsoft SQL Server (TripPortalDB)</strong></li>
+                        <li class="list-group-item bg-transparent d-flex justify-content-between"><span>ORM &amp; Migrations</span><strong>Entity Framework Core 8</strong></li>
+                        <li class="list-group-item bg-transparent d-flex justify-content-between"><span>Authentication</span><strong>ASP.NET Core Identity + Role RBAC</strong></li>
+                        <li class="list-group-item bg-transparent d-flex justify-content-between"><span>Frontend UI</span><strong>HTML5, CSS3, Bootstrap 5, JS</strong></li>
+                        <li class="list-group-item bg-transparent d-flex justify-content-between"><span>Mapping Engine</span><strong>Leaflet.js + OpenStreetMap</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

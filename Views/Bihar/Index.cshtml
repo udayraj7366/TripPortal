@@ -1,0 +1,208 @@
+@model TripPortal.ViewModels.BiharTourismViewModel
+@{
+    ViewData["Title"] = "Explore the Incredible Bihar";
+}
+
+<!-- Dedicated Bihar Tourism Banner -->
+<section class="tp-hero py-5" style="min-height:390px;">
+    <div class="tp-hero-overlay"></div>
+    <div class="container position-relative py-3">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-3">
+                    <i class="bi bi-stars me-1"></i>State of India &bull; Special Heritage Showcase
+                </span>
+                <h1 class="display-4 fw-bold mb-2">Explore the Incredible Bihar</h1>
+                <p class="lead opacity-75 mb-4">
+                    Discover the land of ancient knowledge, spirituality, history and natural beauty.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="#biharHistorical" class="btn btn-warning fw-bold rounded-pill px-3">Historical Ruins</a>
+                    <a href="#biharReligious" class="btn btn-outline-light rounded-pill px-3">Religious Circuits</a>
+                    <a href="#biharNature" class="btn btn-outline-light rounded-pill px-3">Wildlife &amp; Waterfalls</a>
+                    <a href="#biharMapSection" class="btn btn-outline-info rounded-pill px-3">Bihar Map</a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="tp-glass-card p-4">
+                    <h6 class="text-warning fw-bold mb-2">Fast Facts &ndash; Bihar</h6>
+                    <ul class="list-unstyled small mb-0 d-grid gap-2">
+                        <li><i class="bi bi-bank text-info me-2"></i>Capital: Patna (Ancient Pataliputra)</li>
+                        <li><i class="bi bi-calendar-check text-info me-2"></i>Best Season: October to March</li>
+                        <li><i class="bi bi-airplane text-info me-2"></i>Airports: Patna, Gaya, Darbhanga</li>
+                        <li><i class="bi bi-currency-rupee text-info me-2"></i>Typical Budget: ₹800 – ₹4,500 / day</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <!-- Bihar 9 Categories -->
+        <div class="mb-5">
+            <h3 class="fw-bold mb-3">Bihar Tourism Categories</h3>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Index" class="btn btn-sm @(!Model.SelectedCategoryId.HasValue && !Model.SelectedDistrictId.HasValue && string.IsNullOrEmpty(Model.SelectedSection) ? "btn-warning fw-bold" : "btn-outline-secondary") rounded-pill">All Bihar Places</a>
+                @foreach (var cat in Model.BiharCategories)
+                {
+                    <a asp-action="Index" asp-route-categoryId="@cat.Id"
+                       class="btn btn-sm @(Model.SelectedCategoryId == cat.Id ? "btn-warning fw-bold" : "btn-outline-primary") rounded-pill">
+                        <i class="bi @cat.IconClass me-1"></i>@cat.Name
+                    </a>
+                }
+            </div>
+        </div>
+
+        <!-- District-wise Filter -->
+        <form method="get" asp-action="Index" class="tp-surface-box p-4 mb-5">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Filter by Bihar District / City</label>
+                    <select name="districtId" class="form-select">
+                        <option value="">All Bihar Districts</option>
+                        @foreach (var d in Model.Districts)
+                        {
+                            <option value="@d.Id" selected="@(Model.SelectedDistrictId == d.Id)">@d.Name (@(d.District ?? d.Name) District)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Tourism Section</label>
+                    <select name="section" class="form-select">
+                        <option value="">All Sections</option>
+                        <option value="Historical" selected="@(Model.SelectedSection == "Historical")">Historical Tourism</option>
+                        <option value="Religious" selected="@(Model.SelectedSection == "Religious")">Religious Tourism</option>
+                        <option value="Nature" selected="@(Model.SelectedSection == "Nature")">Nature &amp; Wildlife</option>
+                        <option value="Popular" selected="@(Model.SelectedSection == "Popular")">Popular Highlights</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-warning fw-bold flex-grow-1">Apply Filter</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        @if (Model.SelectedDistrictId.HasValue || Model.SelectedCategoryId.HasValue || !string.IsNullOrEmpty(Model.SelectedSection))
+        {
+            <div class="mb-5">
+                <h3 class="fw-bold mb-3">Filtered Bihar Destinations (@Model.FilteredPlaces.Count)</h3>
+                <div class="row g-4">
+                    @foreach (var place in Model.FilteredPlaces)
+                    {
+                        <div class="col-md-6 col-lg-4">
+                            <partial name="_DestinationCard" model="place" />
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Interactive Bihar Map -->
+        <div id="biharMapSection" class="tp-surface-box p-4 mb-5">
+            <h3 class="fw-bold mb-1"><i class="bi bi-geo-alt-fill text-warning me-2"></i>Interactive Bihar Destination Map</h3>
+            <p class="small text-muted mb-3">Click any marker across Patna, Gaya, Nalanda, Rajgir, Rohtas, Bhagalpur, Kaimur, and Champaran.</p>
+            <div id="biharMap" class="tp-map" style="height:430px;"></div>
+        </div>
+
+        <!-- POPULAR DESTINATIONS -->
+        <div class="mb-5">
+            <h2 class="fw-bold mb-3"><i class="bi bi-star-fill text-warning me-2"></i>Popular Bihar Attractions</h2>
+            <div class="row g-4">
+                @foreach (var place in Model.PopularPlaces)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <partial name="_DestinationCard" model="place" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- HISTORICAL TOURISM -->
+        <div id="biharHistorical" class="mb-5">
+            <h2 class="fw-bold mb-3"><i class="bi bi-hourglass-split text-primary me-2"></i>Historical Tourism</h2>
+            <div class="row g-4">
+                @foreach (var place in Model.HistoricalPlaces)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <partial name="_DestinationCard" model="place" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- RELIGIOUS TOURISM -->
+        <div id="biharReligious" class="mb-5">
+            <h2 class="fw-bold mb-3"><i class="bi bi-brightness-high text-warning me-2"></i>Religious Tourism (Buddhist, Hindu, Jain &amp; Sikh)</h2>
+            <div class="row g-4">
+                @foreach (var place in Model.ReligiousPlaces)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <partial name="_DestinationCard" model="place" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- NATURE & WILDLIFE -->
+        <div id="biharNature" class="mb-5">
+            <h2 class="fw-bold mb-3"><i class="bi bi-tree text-success me-2"></i>Nature &amp; Wildlife</h2>
+            <div class="row g-4">
+                @foreach (var place in Model.NatureWildlifePlaces)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <partial name="_DestinationCard" model="place" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- BIHAR CULTURE, CUISINE, RAIL/AIR & TRAVEL ROUTES -->
+        <div class="row g-4 mt-2">
+            <div class="col-md-6 col-lg-4">
+                <div class="tp-surface-box p-4 h-100">
+                    <h5 class="fw-bold text-warning"><i class="bi bi-cup-hot me-2"></i>Local Bihari Cuisine</h5>
+                    <p class="small text-muted mb-2">Sample iconic regional specialties rooted in rustic and royal traditions:</p>
+                    <ul class="small mb-0 d-grid gap-1">
+                        <li><strong>Litti Chokha:</strong> Charcoal-roasted sattu-stuffed wheat spheres with spiced baingan-aloo chokha.</li>
+                        <li><strong>Silao Khaja:</strong> GI-tagged crisp multi-layered sweet pastry from Silao near Nalanda.</li>
+                        <li><strong>Gaya Tilkut &amp; Anarsa:</strong> Winter sesame-jaggery crisps from Gaya.</li>
+                        <li><strong>Maner Ka Laddu &amp; Thekua:</strong> Heritage sweets crafted with traditional recipes.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="tp-surface-box p-4 h-100">
+                    <h5 class="fw-bold text-info"><i class="bi bi-calendar-event me-2"></i>Chhath Puja &amp; Major Festivals</h5>
+                    <ul class="small mb-0 d-grid gap-2">
+                        <li><strong>Chhath Puja:</strong> Four-day ancient solar festival celebrated with devotion along Ganga, Phalgu, and sacred river ghats.</li>
+                        <li><strong>Sonepur Mela:</strong> Historic annual fair held at the Ganga–Gandak confluence.</li>
+                        <li><strong>Pitru Paksha Mela (Gaya):</strong> Major annual pilgrimage gathering at Vishnupad.</li>
+                        <li><strong>Rajgir Mahotsav &amp; Prakash Parv:</strong> Celebrations of Magadha arts and Guru Gobind Singh Ji's birthplace.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-12 col-lg-4">
+                <div class="tp-surface-box p-4 h-100">
+                    <h5 class="fw-bold text-primary"><i class="bi bi-train-front me-2"></i>Rail, Air &amp; Travel Routes</h5>
+                    <ul class="small mb-0 d-grid gap-2">
+                        <li><strong>Airports:</strong> Jay Prakash Narayan Airport (Patna), Gaya International Airport, Darbhanga Airport.</li>
+                        <li><strong>Major Railway Junctions:</strong> Patna Junction, Gaya Junction, Rajgir, Sasaram, Bhagalpur, Muzaffarpur, Hajipur.</li>
+                        <li><strong>Suggested 4-Day Buddhist Circuit:</strong> Patna (Museum/Golghar/Patna Sahib) &rarr; Vaishali &rarr; Nalanda &amp; Pawapuri &rarr; Rajgir &rarr; Bodh Gaya.</li>
+                        <li><strong>Estimated Budget:</strong> ₹1,000–₹3,500/day (Budget/BSTDC stays) to ₹6,000+/day (Premium resorts).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            tpInitMap('biharMap', { center: [25.55, 85.45], zoom: 7, apiUrl: '/Tourist/MapData?scope=bihar' });
+        });
+    </script>
+}

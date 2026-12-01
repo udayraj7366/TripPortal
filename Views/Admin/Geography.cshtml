@@ -1,0 +1,104 @@
+@{
+    ViewData["Title"] = "Geography & Categories";
+    var continents = ViewBag.Continents as List<TripPortal.Models.Continent> ?? new();
+    var countries = ViewBag.Countries as List<TripPortal.Models.Country> ?? new();
+    var states = ViewBag.States as List<TripPortal.Models.State> ?? new();
+    var cities = ViewBag.Cities as List<TripPortal.Models.City> ?? new();
+    var categories = ViewBag.Categories as List<TripPortal.Models.Category> ?? new();
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Manage Geography &amp; Categories</h2>
+                <a asp-action="Dashboard" class="small">&larr; Back to Dashboard</a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Add Continent -->
+            <div class="col-md-6">
+                <div class="tp-surface-box p-4 h-100">
+                    <h5 class="fw-bold mb-3">Continents (@continents.Count)</h5>
+                    <form asp-action="AddContinent" method="post" class="row g-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <div class="col-5"><input name="Name" class="form-control form-control-sm" placeholder="Continent Name" required /></div>
+                        <div class="col-3"><input name="Code" class="form-control form-control-sm" placeholder="Code (AS)" required /></div>
+                        <div class="col-4 d-grid"><button class="btn btn-sm btn-primary">Add</button></div>
+                    </form>
+                    <div class="small text-muted">@string.Join(", ", continents.Select(c => $"{c.Name} ({c.Code})"))</div>
+                </div>
+            </div>
+
+            <!-- Add Category -->
+            <div class="col-md-6">
+                <div class="tp-surface-box p-4 h-100">
+                    <h5 class="fw-bold mb-3">Categories (@categories.Count)</h5>
+                    <form asp-action="AddCategory" method="post" class="row g-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <div class="col-5"><input name="Name" class="form-control form-control-sm" placeholder="Category Name" required /></div>
+                        <div class="col-4"><input name="Slug" class="form-control form-control-sm" placeholder="slug-name" required /></div>
+                        <div class="col-3 d-grid"><button class="btn btn-sm btn-primary">Add</button></div>
+                    </form>
+                    <div class="small text-muted">@string.Join(", ", categories.Select(c => c.Name))</div>
+                </div>
+            </div>
+
+            <!-- Add Country -->
+            <div class="col-md-6">
+                <div class="tp-surface-box p-4 h-100">
+                    <h5 class="fw-bold mb-3">Countries (@countries.Count)</h5>
+                    <form asp-action="AddCountry" method="post" class="row g-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <div class="col-4"><input name="Name" class="form-control form-control-sm" placeholder="Country Name" required /></div>
+                        <div class="col-2"><input name="IsoCode" class="form-control form-control-sm" placeholder="ISO" maxlength="3" required /></div>
+                        <div class="col-3">
+                            <select name="ContinentId" class="form-select form-select-sm" required>
+                                @foreach (var ct in continents) { <option value="@ct.Id">@ct.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-3 d-grid"><button class="btn btn-sm btn-primary">Add</button></div>
+                    </form>
+                    <div class="small text-muted" style="max-height:130px;overflow:auto;">@string.Join(", ", countries.Select(c => $"{c.FlagEmoji} {c.Name}"))</div>
+                </div>
+            </div>
+
+            <!-- Add State -->
+            <div class="col-md-6">
+                <div class="tp-surface-box p-4 h-100">
+                    <h5 class="fw-bold mb-3">States &amp; Regions (@states.Count)</h5>
+                    <form asp-action="AddState" method="post" class="row g-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <div class="col-5"><input name="Name" class="form-control form-control-sm" placeholder="State Name" required /></div>
+                        <div class="col-4">
+                            <select name="CountryId" class="form-select form-select-sm" required>
+                                @foreach (var c in countries) { <option value="@c.Id">@c.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-3 d-grid"><button class="btn btn-sm btn-primary">Add</button></div>
+                    </form>
+                    <div class="small text-muted" style="max-height:130px;overflow:auto;">@string.Join(", ", states.Select(s => $"{s.Name} ({s.Country?.IsoCode})"))</div>
+                </div>
+            </div>
+
+            <!-- Add City -->
+            <div class="col-12">
+                <div class="tp-surface-box p-4">
+                    <h5 class="fw-bold mb-3">Cities &amp; Districts (@cities.Count)</h5>
+                    <form asp-action="AddCity" method="post" class="row g-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <div class="col-md-4"><input name="Name" class="form-control form-control-sm" placeholder="City Name" required /></div>
+                        <div class="col-md-3"><input name="District" class="form-control form-control-sm" placeholder="District (optional)" /></div>
+                        <div class="col-md-3">
+                            <select name="StateId" class="form-select form-select-sm" required>
+                                @foreach (var s in states) { <option value="@s.Id">@s.Name (@s.Country?.IsoCode)</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-grid"><button class="btn btn-sm btn-primary">Add City</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

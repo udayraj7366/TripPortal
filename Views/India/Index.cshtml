@@ -1,0 +1,126 @@
+@model TripPortal.ViewModels.IndiaTourismViewModel
+@{
+    ViewData["Title"] = "India Tourism – State-wise Explorer";
+}
+
+<section class="tp-hero py-5" style="min-height:320px;">
+    <div class="tp-hero-overlay"></div>
+    <div class="container position-relative py-3">
+        <span class="tp-glass-pill mb-2"><i class="bi bi-flag-fill"></i> Incredible India</span>
+        <h1 class="display-5 fw-bold mb-2">Explore India State by State</h1>
+        <p class="lead opacity-75 mb-3" style="max-width:720px;">
+            From Uttar Pradesh, Bihar, and Uttarakhand to Rajasthan, Himachal Pradesh, Jammu &amp; Kashmir, Goa, Kerala, Ladakh, and the Northeast.
+        </p>
+        <a asp-controller="Bihar" asp-action="Index" class="btn btn-warning fw-bold rounded-pill px-4">
+            <i class="bi bi-stars me-1"></i>Explore Special Bihar Tourism
+        </a>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <!-- State / City / Category / Budget Filter -->
+        <form method="get" asp-action="Index" class="tp-surface-box p-4 mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Indian State / UT</label>
+                    <select name="stateId" class="form-select">
+                        <option value="">All Indian States</option>
+                        @foreach (var s in Model.IndianStates)
+                        {
+                            <option value="@s.Id" selected="@(Model.SelectedStateId == s.Id)">@s.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">City / District</label>
+                    <select name="cityId" class="form-select">
+                        <option value="">All Cities</option>
+                        @foreach (var c in Model.IndianCities)
+                        {
+                            <option value="@c.Id" selected="@(Model.SelectedCityId == c.Id)">@c.Name (@c.State?.Code)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Category</label>
+                    <select name="categoryId" class="form-select">
+                        <option value="">All Categories</option>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <option value="@cat.Id" selected="@(Model.SelectedCategoryId == cat.Id)">@cat.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Budget</label>
+                    <select name="budgetTier" class="form-select">
+                        <option value="">Any Budget</option>
+                        <option value="Budget" selected="@(Model.SelectedBudgetTier == "Budget")">Budget</option>
+                        <option value="Moderate" selected="@(Model.SelectedBudgetTier == "Moderate")">Moderate</option>
+                        <option value="Luxury" selected="@(Model.SelectedBudgetTier == "Luxury")">Luxury</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn tp-btn-accent flex-grow-1">Filter</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Interactive India Map -->
+        <div class="tp-surface-box p-3 mb-5">
+            <h5 class="fw-bold mb-2 px-2"><i class="bi bi-geo-alt-fill text-primary me-2"></i>Interactive India Destination Map</h5>
+            <div id="indiaMap" class="tp-map" style="height:380px;"></div>
+        </div>
+
+        <!-- State-wise Quick Pills -->
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a asp-action="Index" class="btn btn-sm @(!Model.SelectedStateId.HasValue ? "btn-primary" : "btn-outline-primary") rounded-pill">All States</a>
+            @foreach (var st in Model.IndianStates)
+            {
+                <a asp-action="Index" asp-route-stateId="@st.Id"
+                   class="btn btn-sm @(Model.SelectedStateId == st.Id ? "btn-primary" : "btn-outline-primary") rounded-pill">
+                    @st.Name
+                </a>
+            }
+        </div>
+
+        <!-- State-wise Grouped Destinations -->
+        @if (!Model.Places.Any())
+        {
+            <div class="tp-surface-box p-5 text-center">
+                <h5>No Indian destinations matched your filters.</h5>
+                <a asp-action="Index" class="btn tp-btn-accent rounded-pill mt-2">Show All Indian Destinations</a>
+            </div>
+        }
+        else
+        {
+            @foreach (var stateGroup in Model.Places.GroupBy(p => p.State?.Name ?? "Other Regions"))
+            {
+                <div class="mb-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2" style="border-color:var(--tp-border)!important;">
+                        <h3 class="fw-bold mb-0">@stateGroup.Key</h3>
+                        <span class="badge bg-info-subtle text-info-emphasis rounded-pill">@stateGroup.Count() places</span>
+                    </div>
+                    <div class="row g-4">
+                        @foreach (var place in stateGroup)
+                        {
+                            <div class="col-md-6 col-lg-4">
+                                <partial name="_DestinationCard" model="place" />
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            tpInitMap('indiaMap', { center: [22.5, 79.0], zoom: 5, apiUrl: '/Tourist/MapData?scope=india' });
+        });
+    </script>
+}

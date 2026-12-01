@@ -1,0 +1,81 @@
+@model TripPortal.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <span class="badge bg-warning text-dark rounded-pill mb-1">Admin Control Center</span>
+                <h1 class="fw-bold mb-0">TripPortal Admin Dashboard</h1>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="CreateDestination" class="btn tp-btn-accent rounded-pill px-3"><i class="bi bi-plus-lg me-1"></i>Add Destination</a>
+                <a asp-action="Destinations" class="btn btn-outline-primary rounded-pill px-3">Destinations</a>
+                <a asp-action="Geography" class="btn btn-outline-info rounded-pill px-3">Geo &amp; Categories</a>
+                <a asp-action="HotelsAndAttractions" class="btn btn-outline-secondary rounded-pill px-3">Hotels &amp; Attractions</a>
+                <a asp-action="Reviews" class="btn btn-outline-warning rounded-pill px-3">Reviews</a>
+                <a asp-action="Users" class="btn btn-outline-dark rounded-pill px-3">Users</a>
+                <a asp-action="MessagesAndSubscribers" class="btn btn-outline-success rounded-pill px-3">Inbox (@Model.UnreadMessages)</a>
+            </div>
+        </div>
+
+        <!-- Statistics Grid -->
+        <div class="row g-3 mb-5">
+            <div class="col-6 col-md-4 col-lg-2"><div class="tp-surface-box p-3 text-center"><div class="fs-3 fw-bold text-primary">@Model.TotalUsers</div><small class="text-muted">Users</small></div></div>
+            <div class="col-6 col-md-4 col-lg-2"><div class="tp-surface-box p-3 text-center"><div class="fs-3 fw-bold text-info">@Model.TotalCountries</div><small class="text-muted">Countries</small></div></div>
+            <div class="col-6 col-md-4 col-lg-2"><div class="tp-surface-box p-3 text-center"><div class="fs-3 fw-bold text-success">@Model.TotalStates</div><small class="text-muted">States</small></div></div>
+            <div class="col-6 col-md-4 col-lg-2"><div class="tp-surface-box p-3 text-center"><div class="fs-3 fw-bold text-warning">@Model.TotalDestinations</div><small class="text-muted">Destinations (@Model.TotalBiharDestinations Bihar)</small></div></div>
+            <div class="col-6 col-md-4 col-lg-2"><div class="tp-surface-box p-3 text-center"><div class="fs-3 fw-bold text-danger">@Model.TotalReviews</div><small class="text-muted">Reviews</small></div></div>
+            <div class="col-6 col-md-4 col-lg-2"><div class="tp-surface-box p-3 text-center"><div class="fs-3 fw-bold text-secondary">@Model.TotalHotels</div><small class="text-muted">Hotels</small></div></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="tp-surface-box p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Destinations</h5>
+                        <a asp-action="Destinations" class="small">Manage All &rarr;</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Name</th><th>Location</th><th>Category</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var d in Model.RecentDestinations)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@d.Name</td>
+                                        <td class="small">@(d.State?.Name ?? d.Country?.Name)</td>
+                                        <td class="small">@d.Category?.Name</td>
+                                        <td class="text-end"><a asp-action="EditDestination" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">Edit</a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="tp-surface-box p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Contact Messages</h5>
+                        <a asp-action="MessagesAndSubscribers" class="small">Open Inbox &rarr;</a>
+                    </div>
+                    <div class="d-grid gap-2">
+                        @foreach (var m in Model.RecentMessages)
+                        {
+                            <div class="p-2 rounded-3 border small" style="border-color:var(--tp-border)!important;">
+                                <div class="d-flex justify-content-between">
+                                    <strong>@m.Subject</strong>
+                                    <span class="badge @(m.IsRead ? "bg-secondary" : "bg-success")">@(m.IsRead ? "Read" : "New")</span>
+                                </div>
+                                <div class="text-muted">@m.FullName (@m.Email)</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

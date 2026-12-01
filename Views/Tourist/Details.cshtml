@@ -1,0 +1,376 @@
+@model TripPortal.ViewModels.DestinationDetailsViewModel
+@{
+    var p = Model.Place;
+    ViewData["Title"] = p.Name;
+}
+
+<section class="py-4 py-md-5">
+    <div class="container">
+        <!-- Breadcrumb & Top Actions -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="Tourist" asp-action="Index" asp-route-CountryId="@p.CountryId">@p.Country?.Name</a></li>
+                    @if (p.State != null)
+                    {
+                        <li class="breadcrumb-item"><a asp-controller="Tourist" asp-action="Index" asp-route-StateId="@p.StateId">@p.State.Name</a></li>
+                    }
+                    <li class="breadcrumb-item active">@p.Name</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-action="ToggleFavorite" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="touristPlaceId" value="@p.Id" />
+                        <button type="submit" class="btn btn-sm @(Model.IsFavorite ? "btn-danger" : "btn-outline-danger") rounded-pill px-3">
+                            <i class="bi @(Model.IsFavorite ? "bi-heart-fill" : "bi-heart") me-1"></i>
+                            @(Model.IsFavorite ? "Saved to Favorites" : "Add to Favorites")
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                        <i class="bi bi-heart me-1"></i>Login to Save
+                    </a>
+                }
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                        onclick="tpShareDestination('@p.Name', window.location.href)">
+                    <i class="bi bi-share me-1"></i>Share Destination
+                </button>
+                <a href="#destinationMapSection" class="btn btn-sm btn-outline-info rounded-pill px-3">
+                    <i class="bi bi-geo-alt me-1"></i>View on Map
+                </a>
+                <a asp-action="Compare" asp-route-id1="@p.Id" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="bi bi-columns-gap me-1"></i>Compare
+                </a>
+            </div>
+        </div>
+
+        <!-- Hero Card & Gallery -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div id="destCarousel" class="carousel slide rounded-4 overflow-hidden shadow" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        @if (p.Images.Any())
+                        {
+                            var idx = 0;
+                            foreach (var img in p.Images)
+                            {
+                                <div class="carousel-item @(idx == 0 ? "active" : "")">
+                                    <img src="@img.ImageUrl" class="d-block w-100" style="height:410px;object-fit:cover;" alt="@(img.AltText ?? p.Name)" onerror="this.src='/images/destinations/world-city.svg'" />
+                                    @if (!string.IsNullOrWhiteSpace(img.Caption))
+                                    {
+                                        <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded-3 px-3 py-1">
+                                            <small>@img.Caption</small>
+                                        </div>
+                                    }
+                                </div>
+                                idx++;
+                            }
+                        }
+                        else
+                        {
+                            <div class="carousel-item active">
+                                <img src="@(p.MainImageUrl ?? "/images/destinations/world-city.svg")" class="d-block w-100" style="height:410px;object-fit:cover;" alt="@p.Name" />
+                            </div>
+                        }
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#destCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#destCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="tp-surface-box p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex gap-2 flex-wrap mb-2">
+                            @if (p.IsBiharSpecial)
+                            {
+                                <span class="badge bg-warning text-dark rounded-pill">Bihar Tourism Special</span>
+                            }
+                            <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">@p.Category?.Name</span>
+                        </div>
+                        <h1 class="h2 fw-bold mb-1">@p.Name</h1>
+                        <p class="small text-info fw-semibold mb-3">
+                            <i class="bi bi-geo-alt-fill me-1"></i>
+                            @(p.City != null ? p.City.Name + ", " : "")@(p.State != null ? p.State.Name + ", " : "")@p.Country?.Name
+                        </p>
+                        @if (!string.IsNullOrWhiteSpace(p.Tagline))
+                        {
+                            <p class="small fst-italic text-muted mb-3">@p.Tagline</p>
+                        }
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="fs-5 fw-bold text-warning">
+                                <i class="bi bi-star-fill me-1"></i>@(p.AverageRating > 0 ? p.AverageRating.ToString("0.0") : "New")
+                            </span>
+                            <span class="small text-muted">(@p.ReviewCount reviews) &bull; @p.ViewCount views</span>
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-3 small d-grid gap-2" style="border-color:var(--tp-border)!important;">
+                        <div><strong>Best Time to Visit:</strong> @(p.BestTimeToVisit ?? "Not specified")</div>
+                        <div>
+                            <strong>Estimated Budget:</strong>
+                            @if (p.EstimatedBudgetMin.HasValue && p.EstimatedBudgetMax.HasValue)
+                            {
+                                <span>@p.CurrencyCode @p.EstimatedBudgetMin.Value.ToString("N0") – @p.EstimatedBudgetMax.Value.ToString("N0") (@p.BudgetTier)</span>
+                            }
+                            else
+                            {
+                                <span>@p.BudgetTier (Exact cost varies by season)</span>
+                            }
+                        </div>
+                        <div><strong>Opening Hours:</strong> @(string.IsNullOrWhiteSpace(p.OpeningHours) ? "Not verified — check official tourism site" : p.OpeningHours)</div>
+                        <div><strong>Entry Fee:</strong> @(string.IsNullOrWhiteSpace(p.EntryFee) ? "Not verified / varies — check official site" : p.EntryFee)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Information Grid -->
+        <div class="row g-4">
+            <div class="col-lg-8 d-grid gap-4">
+                <div class="tp-surface-box p-4">
+                    <h4 class="fw-bold mb-3">Overview &amp; Description</h4>
+                    <p class="mb-0">@p.FullDescription</p>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(p.HistoryAndCulture))
+                {
+                    <div class="tp-surface-box p-4">
+                        <h4 class="fw-bold mb-3"><i class="bi bi-hourglass-split text-primary me-2"></i>History &amp; Culture</h4>
+                        <p class="mb-0">@p.HistoryAndCulture</p>
+                    </div>
+                }
+
+                <div class="tp-surface-box p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-stars text-warning me-2"></i>Famous Attractions</h4>
+                    @if (!string.IsNullOrWhiteSpace(p.FamousAttractions))
+                    {
+                        <p class="mb-3">@p.FamousAttractions</p>
+                    }
+                    @if (p.Attractions.Any())
+                    {
+                        <div class="row g-3">
+                            @foreach (var attr in p.Attractions)
+                            {
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 border" style="border-color:var(--tp-border)!important;">
+                                        <div class="fw-bold">@attr.Name</div>
+                                        <small class="text-info d-block mb-1">@attr.Type</small>
+                                        <p class="small text-muted mb-1">@attr.Description</p>
+                                        @if (!string.IsNullOrWhiteSpace(attr.BestTime))
+                                        {
+                                            <small class="text-muted"><strong>Best time:</strong> @attr.BestTime</small>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <!-- Map Location -->
+                <div id="destinationMapSection" class="tp-surface-box p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold mb-0"><i class="bi bi-map text-info me-2"></i>Map Location &amp; Coordinates</h4>
+                        @if (p.Latitude.HasValue && p.Longitude.HasValue)
+                        {
+                            <span class="badge bg-info-subtle text-info-emphasis rounded-pill">
+                                Lat: @p.Latitude.Value.ToString("0.0000"), Lng: @p.Longitude.Value.ToString("0.0000")
+                            </span>
+                        }
+                    </div>
+                    @if (p.Latitude.HasValue && p.Longitude.HasValue)
+                    {
+                        <div id="singleDestMap" class="tp-map" style="height:360px;"></div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Verified coordinates are currently unavailable for this destination.</p>
+                    }
+                </div>
+
+                <!-- Nearby Hotels -->
+                <div class="tp-surface-box p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-building text-primary me-2"></i>Nearby Hotels &amp; Stays</h4>
+                    @if (p.Hotels.Any())
+                    {
+                        <div class="row g-3">
+                            @foreach (var h in p.Hotels)
+                            {
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 border h-100" style="border-color:var(--tp-border)!important;">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <h6 class="fw-bold mb-1">@h.Name</h6>
+                                            <span class="text-warning small">@h.StarRating&#9733;</span>
+                                        </div>
+                                        <small class="text-muted d-block mb-1"><i class="bi bi-geo-alt me-1"></i>@h.Address</small>
+                                        <div class="small fw-semibold text-primary mb-1">@h.PriceRange</div>
+                                        <small class="text-muted d-block">@h.Amenities</small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">Verified partner hotel listings are not yet added for this destination. Check official state/national tourism accommodation portals.</p>
+                    }
+                </div>
+
+                <!-- Reviews & Rating Form -->
+                <div class="tp-surface-box p-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-chat-square-quote text-info me-2"></i>Traveler Ratings &amp; Reviews (@p.Reviews.Count)</h4>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-action="AddReview" method="post" class="p-3 rounded-3 tp-section-alt mb-4">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="TouristPlaceId" value="@p.Id" />
+                            <h6 class="fw-bold mb-2">Write a Review</h6>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <select name="Rating" class="form-select form-select-sm">
+                                        <option value="5">5 Stars – Excellent</option>
+                                        <option value="4">4 Stars – Very Good</option>
+                                        <option value="3">3 Stars – Good</option>
+                                        <option value="2">2 Stars – Fair</option>
+                                        <option value="1">1 Star – Poor</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" name="Title" class="form-control form-control-sm" placeholder="Review headline" required maxlength="140" />
+                                </div>
+                                <div class="col-12">
+                                    <textarea name="Comment" rows="3" class="form-control form-control-sm" placeholder="Share your experience, tips, or best season insights..." required maxlength="1500"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-sm tp-btn-accent rounded-pill px-4">Submit Review</button>
+                                </div>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info small rounded-3">
+                            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path" class="fw-bold">Log in</a> to submit your rating and travel review.
+                        </div>
+                    }
+
+                    @if (p.Reviews.Any())
+                    {
+                        <div class="d-grid gap-3">
+                            @foreach (var r in p.Reviews)
+                            {
+                                <div class="border-bottom pb-3" style="border-color:var(--tp-border)!important;">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>@r.Title</strong>
+                                        <span class="text-warning small">@for (int i = 0; i < r.Rating; i++) { <i class="bi bi-star-fill"></i> }</span>
+                                    </div>
+                                    <p class="small text-muted mb-1">@r.Comment</p>
+                                    <small class="text-muted">By @(r.User?.FullName ?? "Traveler") &bull; @r.CreatedAt.ToString("MMM dd, yyyy")</small>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">No reviews yet. Be the first traveler to share your experience!</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Practical Travel Info Sidebar -->
+            <div class="col-lg-4 d-grid gap-4 align-content-start">
+                <div class="tp-surface-box p-4">
+                    <h5 class="fw-bold mb-3">Practical Travel Guide</h5>
+                    <div class="d-grid gap-3 small">
+                        <div>
+                            <div class="fw-bold text-info"><i class="bi bi-cloud-sun me-1"></i>Average Weather</div>
+                            <div class="text-muted">@(p.AverageWeather ?? "Weather data unavailable — check live forecast.")</div>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-info"><i class="bi bi-currency-exchange me-1"></i>Currency Information</div>
+                            <div class="text-muted">@(p.CurrencyInfo ?? p.CurrencyCode)</div>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-info"><i class="bi bi-cup-hot me-1"></i>Local Food</div>
+                            <div class="text-muted">@(p.LocalFood ?? "Regional specialties vary locally.")</div>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-info"><i class="bi bi-train-front me-1"></i>Local Transportation</div>
+                            <div class="text-muted">@(p.LocalTransportation ?? "Check local transit portals.")</div>
+                        </div>
+                        @if (p.City != null && (!string.IsNullOrWhiteSpace(p.City.NearestRailwayStation) || !string.IsNullOrWhiteSpace(p.City.NearestAirport)))
+                        {
+                            <div>
+                                <div class="fw-bold text-info"><i class="bi bi-airplane me-1"></i>Rail &amp; Air Access</div>
+                                <div class="text-muted">
+                                    @if (!string.IsNullOrWhiteSpace(p.City.NearestRailwayStation)) { <div>Rail: @p.City.NearestRailwayStation</div> }
+                                    @if (!string.IsNullOrWhiteSpace(p.City.NearestAirport)) { <div>Air: @p.City.NearestAirport</div> }
+                                </div>
+                            </div>
+                        }
+                        <div>
+                            <div class="fw-bold text-info"><i class="bi bi-lightbulb me-1"></i>Travel Tips</div>
+                            <div class="text-muted">@(p.TravelTips ?? "Plan ahead during peak seasons.")</div>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-info"><i class="bi bi-shield-check me-1"></i>Safety Information</div>
+                            <div class="text-muted">@(p.SafetyInformation ?? "Follow standard local safety guidance.")</div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.NearbyPlaces.Any())
+                {
+                    <div class="tp-surface-box p-4">
+                        <h5 class="fw-bold mb-3">Explore Nearby Places</h5>
+                        <div class="d-grid gap-2">
+                            @foreach (var near in Model.NearbyPlaces)
+                            {
+                                <a asp-action="Details" asp-route-slug="@near.Slug" class="p-2 rounded-3 border text-decoration-none text-reset d-flex justify-content-between align-items-center" style="border-color:var(--tp-border)!important;">
+                                    <div>
+                                        <div class="fw-semibold small">@near.Name</div>
+                                        <small class="text-muted">@(near.State?.Name ?? near.Country?.Name)</small>
+                                    </div>
+                                    <i class="bi bi-arrow-right text-info"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    @if (p.Latitude.HasValue && p.Longitude.HasValue)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                tpInitMap('singleDestMap', {
+                    center: [@p.Latitude.Value, @p.Longitude.Value],
+                    zoom: 12,
+                    singleMarker: {
+                        lat: @p.Latitude.Value,
+                        lng: @p.Longitude.Value,
+                        name: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(p.Name)),
+                        subtitle: @Html.Raw(System.Text.Json.JsonSerializer.Serialize((p.State?.Name ?? "") + " " + (p.Country?.Name ?? "")))
+                    }
+                });
+            });
+        </script>
+    }
+}
